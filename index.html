@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Naz Benimle Çıkar mısın?</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(to bottom, #ffb6c1, #ffc6d0); /* Pembe gradient arka plan */
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .container {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #e91e63;
+            font-size: 3.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            font-weight: bold;
+        }
+
+        #yesBtn {
+            background: linear-gradient(to right, #4CAF50, #2E7D32);
+            color: white;
+        }
+
+        #noBtn {
+            background: linear-gradient(to right, #F44336, #C62828);
+            color: white;
+        }
+
+        .message {
+            display: none;
+            margin-top: 30px;
+            font-size: 2.5rem;
+            color: #e91e63;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        .confirmation {
+            display: none;
+            margin-top: 15px;
+            font-size: 1.5rem;
+            color: #F44336;
+            font-weight: bold;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .flower {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            z-index: 1;
+            animation: rotate 10s linear infinite;
+        }
+
+        /* Çiçek stilleri */
+        .flower1 { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%23FF69B4" /><circle cx="30" cy="30" r="15" fill="%23FFB6C1" /><circle cx="70" cy="30" r="15" fill="%23FFB6C1" /><circle cx="30" cy="70" r="15" fill="%23FFB6C1" /><circle cx="70" cy="70" r="15" fill="%23FFB6C1" /></svg>'); }
+        .flower2 { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%23FF1493" /><circle cx="30" cy="30" r="15" fill="%23FFC0CB" /><circle cx="70" cy="30" r="15" fill="%23FFC0CB" /><circle cx="30" cy="70" r="15" fill="%23FFC0CB" /><circle cx="70" cy="70" r="15" fill="%23FFC0CB" /></svg>'); }
+        .flower3 { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%23DB7093" /><circle cx="30" cy="30" r="15" fill="%23FFF0F5" /><circle cx="70" cy="30" r="15" fill="%23FFF0F5" /><circle cx="30" cy="70" r="15" fill="%23FFF0F5" /><circle cx="70" cy="70" r="15" fill="%23FFF0F5" /></svg>'); }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hearts {
+            position: absolute;
+            font-size: 2rem;
+            color: #e91e63;
+            opacity: 0;
+            z-index: 2;
+            animation: float 5s ease-in-out;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(20deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Naz Benimle Çıkar mısın?</h1>
+        <div class="buttons">
+            <button id="yesBtn">Evet</button>
+            <button id="noBtn">Hayır</button>
+        </div>
+        <div class="confirmation" id="confirmation">Emin misin?</div>
+        <div class="message" id="message">Kabul edeceğini biliyordum! ❤️</div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            const message = document.getElementById('message');
+            const confirmation = document.getElementById('confirmation');
+            
+            let clickCount = 0;
+            let yesScale = 1;
+            const MAX_CLICKS = 10; // Maksimum tıklama sayısı
+            
+            // Dönen çiçekler oluştur
+            createFlowers();
+            
+            // Hayır butonuna tıklanınca
+            noBtn.addEventListener('click', function() {
+                clickCount++;
+                
+                // Evet butonunu büyüt
+                yesScale += 0.3;
+                yesBtn.style.transform = `scale(${yesScale})`;
+                yesBtn.style.transition = 'transform 0.3s ease';
+                
+                // Emin misin mesajını göster
+                confirmation.style.display = 'block';
+                
+                // 10 tıklamadan sonra Hayır butonunu sabitle
+                if (clickCount >= MAX_CLICKS) {
+                    noBtn.removeEventListener('mouseover', moveNoButtonOnHover);
+                    noBtn.style.position = 'fixed';
+                    noBtn.style.bottom = '20px';
+                    noBtn.style.left = '50%';
+                    noBtn.style.transform = 'translateX(-50%)';
+                    noBtn.style.transition = 'all 0.5s ease';
+                    noBtn.style.zIndex = '100';
+                    confirmation.textContent = "Artık kaçamazsın! 😊";
+                } else {
+                    // Hayır butonunu hareket ettir
+                    moveNoButton();
+                }
+                
+                // Kalp animasyonu ekle
+                createHearts();
+            });
+            
+            // Fare ile üzerine gelindiğinde butonu hareket ettir
+            noBtn.addEventListener('mouseover', moveNoButtonOnHover);
+            
+            function moveNoButtonOnHover() {
+                if (clickCount < MAX_CLICKS) {
+                    moveNoButton();
+                }
+            }
+            
+            // Evet butonuna tıklanınca
+            yesBtn.addEventListener('click', function() {
+                // Butonları gizle
+                yesBtn.style.display = 'none';
+                noBtn.style.display = 'none';
+                confirmation.style.display = 'none';
+                
+                // Mesajı göster
+                message.style.display = 'block';
+                
+                // Daha fazla kalp animasyonu
+                for(let i = 0; i < 20; i++) {
+                    setTimeout(createHearts, i * 100);
+                }
+            });
+            
+            // Hayır butonunu rastgele hareket ettirme
+            function moveNoButton() {
+                const x = Math.random() * 200 - 100;
+                const y = Math.random() * 200 - 100;
+                
+                noBtn.style.transform = `translate(${x}px, ${y}px)`;
+                noBtn.style.transition = 'transform 0.3s ease';
+            }
+            
+            // Dönen çiçekler oluşturma fonksiyonu
+            function createFlowers() {
+                const flowerTypes = ['flower1', 'flower2', 'flower3'];
+                const body = document.body;
+                
+                for (let i = 0; i < 20; i++) {
+                    const flower = document.createElement('div');
+                    flower.classList.add('flower');
+                    flower.classList.add(flowerTypes[Math.floor(Math.random() * flowerTypes.length)]);
+                    
+                    // Rastgele pozisyon
+                    const x = Math.random() * window.innerWidth;
+                    const y = Math.random() * window.innerHeight;
+                    flower.style.left = `${x}px`;
+                    flower.style.top = `${y}px`;
+                    
+                    // Rastgele boyut
+                    const size = 20 + Math.random() * 60;
+                    flower.style.width = `${size}px`;
+                    flower.style.height = `${size}px`;
+                    
+                    // Rastgele dönüş hızı ve yönü
+                    const duration = 10 + Math.random() * 20;
+                    const direction = Math.random() > 0.5 ? 'normal' : 'reverse';
+                    flower.style.animation = `rotate ${duration}s linear infinite ${direction}`;
+                    
+                    body.appendChild(flower);
+                }
+            }
+            
+            // Kalp animasyonu oluşturma
+            function createHearts() {
+                const heart = document.createElement('div');
+                heart.classList.add('hearts');
+                heart.innerHTML = '❤️';
+                
+                // Rastgele pozisyon
+                const x = Math.random() * window.innerWidth;
+                const y = window.innerHeight;
+                heart.style.left = `${x}px`;
+                heart.style.top = `${y}px`;
+                
+                document.body.appendChild(heart);
+                
+                // Animasyon bittikten sonra kalbi kaldır
+                setTimeout(() => {
+                    heart.remove();
+                }, 5000);
+            }
+        });
+    </script>
+</body>
+</html>
